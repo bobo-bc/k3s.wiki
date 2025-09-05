@@ -18,5 +18,7 @@
 
 > ****- [Metallb](Metallb)****
 
+> ****- [ArgoCD](ArgoCD)****
+
 > ****- [Traefik](Traefik)****
 
