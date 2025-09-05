@@ -1,4 +1,4 @@
-# Proxmox
+# Post install
 
 Use proxmox installer booting from usb and following prompts
 
@@ -8,38 +8,36 @@ Use proxmox helper scripts to complete post install.
 
 ## Prepare NFS
 
-I already have zfs pool called tank from a previous install of truenas. 
-this time I am letting proxmox itself manage the volume and will share via nfs for persistent volumes in k3s. 
- 
-Perfect — if the ZFS pools already exist and you just want Proxmox to recognize them, you don’t need to destroy or recreate anything 👍
+if the ZFS pools already exist and you just want Proxmox to recognize them, you don’t need to destroy or recreate anything
  
 Here’s what to do:
  
  
  
-🔎 1. Check for Existing Pools
+### 1. Check for Existing Pools
  
  
 On your Proxmox host:
-zpool import
+
+`zpool import`
  
 If you see your old pool(s) listed (e.g., tank), they’re detected but not yet imported.
+  
+### 2. Import the Pool
  
- 
- 
- 
-📥 2. Import the Pool
- 
-zpool import tank
+`zpool import tank`
+
 If you want it to import automatically at boot (recommended):
-zpool import -f tank
-Check:
-zpool status
+
+`zpool import -f tank`
+`Check:`
+`zpool status`
+
 It should now show tank as ONLINE.
  
  
  
-🖥️ 3. Add Pool to Proxmox Storage
+### 3. Add Pool to Proxmox Storage
  
  
 In Proxmox Web UI → Datacenter → Storage → Add → ZFS.
@@ -55,51 +53,95 @@ Click Add.
  
  
  
-📂 4. If You Just Want Mounts (not VM storage)
+### 4. If You Just Want Mounts (not VM storage)
  
  
-If you don’t want to use ZFS as Proxmox VM storage and just need it as a media directory:
+To use it as a directory for VM or LXC:
  
 Go to Datacenter → Storage → Add → Directory.
 Set the path to your dataset, e.g. /tank/media.
 Give it an ID like media.
-Select content type: VZDump backup file, ISO, or Container template depending on use.
+Select content type: file
  
  
+After this, Proxmox will be aware of your existing pool(s) without wiping anything.
  
-✅ After this, Proxmox will be aware of your existing pool(s) without wiping anything.
  
- 
-Do you want to use this pool more for VM disks (snapshots, migration, replication) or mainly as a media pool for your k3s/Home Assistant stuff? That’ll decide if we tune the Proxmox storage config or just mount it as plain directories.
- 
-You have two options, and which one you pick depends on whether you want direct VM access or cluster-wide shared access:
- 
-2️⃣ Use NFS for shared access
+###  Use NFS for shared access
 If you want multiple VMs or your k3s cluster nodes to access /tank/media at the same time, you need NFS.
 Steps:
 Install NFS server on Proxmox host:
  
-apt install nfs-kernel-server -y
+`apt install nfs-kernel-server -y`
  
 Edit exports:
  
-nano /etc/exports
+`nano /etc/exports`
 Example:
  
-/tank/media 10.0.0.0/24(rw,sync,no_subtree_check,no_root_squash,insecure)
-Replace 192.168.1.0/24 with your LAN.
+`#`
+`/tank/media/books   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/media/files   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/media/movies   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/media/music   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/media/torrents   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/media/tv   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/media/wiki   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
+`/tank/k8s-nfs *(rw,sync,no_subtree_check,no_root_squash)`
+
 Apply:
  
-exportfs -ra
-systemctl restart nfs-kernel-server
-In your VMs or k3s nodes, mount it:
+`exportfs -ra`
+`systemctl restart nfs-kernel-server`
+In your VMs or k3s nodes, mount it the explicit exports 
  
-mount -t nfs 10.0.0.5:/tank/media /mnt/media
-Or use a PersistentVolume in Kubernetes pointing to the NFS path.
+
+use a PersistentVolume in Kubernetes pointing to the NFS path.
 Pros: multiple VMs / k3s nodes can read/write simultaneously
 Cons: adds network overhead; need NFS service running
  
-✅ Recommendation
- 
-Single VM / simple home lab: attach the Proxmox directory as a disk → easiest.
-Multiple k3s nodes needing the same storage: use NFS → more flexible, cluster-friendly
+## LXC mounts 
+Stop the LXC
+
+`pct stop <CTID>`
+
+Replace <CTID> with your Plex container’s ID.
+
+### Add a bind mount
+
+Edit the LXC config file on the Proxmox host:
+
+`/etc/pve/lxc/<CTID>.conf`
+
+Add a line like this:
+
+`mp0: /tank/media/tv,mp=/mnt/tv`
+
+	•	mp0 → mount point index (use mp1, mp2, etc. if you already have one).
+	•	/tank/media/tv → directory on your Proxmox host (your ZFS dataset).
+	•	mp=/mnt/tv → where it will appear inside the container. You can change the path to whatever Plex expects, e.g. /media/tv.
+
+⸻
+
+### Restart the LXC
+
+`pct start <CTID>`
+
+Then inside the container you should see:
+
+`ls /mnt/tv`
+
+Your host’s media directory contents should show up.
+
+⸻
+
+### Permissions check
+	•	Make sure the Plex process user inside the container can read the files.
+	•	If permissions are tight on /tank/media/tv, you may need to adjust with chmod/chown or set an ACL from the host.
+
+Example:
+
+`chown -R 1000:1000 /tank/media/tv`
+
+(assuming Plex inside LXC runs as UID 1000).
+
