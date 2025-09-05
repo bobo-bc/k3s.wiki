@@ -6,10 +6,10 @@
 
 ****- [Proxmox](Proxmox)****
 
-  ****- [OS Template](OS-template)****
+> ****- [OS Template](OS-template)****
 
-  ****- [Jumpbox](Jumpbox)****
+> ****- [Jumpbox](Jumpbox)****
 
 ****- [Kubernetes Cluster](Kubernetes-Cluster)****
 
-  ****- [K3s](K3s)****
+> ****- [K3s](K3s)****
