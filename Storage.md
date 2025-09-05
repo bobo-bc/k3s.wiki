@@ -8,7 +8,7 @@ I have messed around several storage options and this is what I learned.
 If you do decide on longhorn I figured out this great script to prepare secondary dedicated HD for longhorn to use.
 
 Longhorn Disk Prep Script
- 
+
 <pre>
 ```bash
 #!/bin/bash
@@ -57,7 +57,7 @@ echo "[INFO] Disk $DISK is ready for Longhorn!"
 ```
 </pre>
 
- 
+
 ### How to use
 On each worker node:
 ```bash 
