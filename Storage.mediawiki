@@ -9,51 +9,54 @@ If you do decide on longhorn I figured out this great script to prepare secondar
 
 Longhorn Disk Prep Script
  
-`#!/bin/bash`
-`set -e`
+<pre>
+```bash
+#!/bin/bash
+set -e
 
-`# ---- CONFIG ----`
-`# Change this to your raw disk device (e.g., /dev/sdb, /dev/sdc)`
-`DISK="/dev/sdb"`
-`MOUNTPOINT="/mnt/longhorn"`
+# ---- CONFIG ----
+# Change this to your raw disk device (e.g., /dev/sdb, /dev/sdc)
+DISK="/dev/sdb"
+MOUNTPOINT="/mnt/longhorn"
 
-`# ---- Script ----`
-`echo "[INFO] Preparing disk $DISK for Longhorn..."`
+# ---- Script ----
+echo "[INFO] Preparing disk $DISK for Longhorn..."
 
-`# Check if disk exists`
-`if [ ! -b "$DISK" ]; then`
-    `echo "[ERROR] Disk $DISK does not exist!"`
-    `exit 1`
-`fi`
+# Check if disk exists
+if [ ! -b "$DISK" ]; then
+    echo "[ERROR] Disk $DISK does not exist!"
+    exit 1
+fi
 
-`# Unmount if accidentally mounted`
-`sudo umount $DISK || true`
+# Unmount if accidentally mounted
+sudo umount $DISK || true
 
-`# Format as XFS`
-`echo "[INFO] Formatting $DISK as XFS..."`
-`sudo mkfs.xfs -f $DISK`
+# Format as XFS
+echo "[INFO] Formatting $DISK as XFS..."
+sudo mkfs.xfs -f $DISK
 
-`# Create mount point`
-`echo "[INFO] Creating mount point $MOUNTPOINT..."`
-`sudo mkdir -p $MOUNTPOINT`
+# Create mount point
+echo "[INFO] Creating mount point $MOUNTPOINT..."
+sudo mkdir -p $MOUNTPOINT
 
-`# Mount the disk`
-`echo "[INFO] Mounting $DISK at $MOUNTPOINT..."`
-`sudo mount $DISK $MOUNTPOINT`
+# Mount the disk
+echo "[INFO] Mounting $DISK at $MOUNTPOINT..."
+sudo mount $DISK $MOUNTPOINT
 
-`# Backup fstab and add entry`
-`echo "[INFO] Adding to /etc/fstab for persistent mount..."`
-`sudo cp /etc/fstab /etc/fstab.bak`
-`UUID=$(blkid -s UUID -o value $DISK)`
-`echo "UUID=$UUID $MOUNTPOINT xfs defaults 0 0" | sudo tee -a /etc/fstab`
+# Backup fstab and add entry
+echo "[INFO] Adding to /etc/fstab for persistent mount..."
+sudo cp /etc/fstab /etc/fstab.bak
+UUID=$(blkid -s UUID -o value $DISK)
+echo "UUID=$UUID $MOUNTPOINT xfs defaults 0 0" | sudo tee -a /etc/fstab
 
-`# Verify`
-`echo "[INFO] Disk prep complete. Current mounts:"`
-`df -h | grep $MOUNTPOINT`
+# Verify
+echo "[INFO] Disk prep complete. Current mounts:"
+df -h | grep $MOUNTPOINT
 
-`echo "[INFO] Disk $DISK is ready for Longhorn!"`
- 
- 
+echo "[INFO] Disk $DISK is ready for Longhorn!"
+```
+</pre>
+
  
 ### How to use
 On each worker node:
