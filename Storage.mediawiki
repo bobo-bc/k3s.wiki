@@ -65,9 +65,14 @@ On each worker node:
 
 # Paste script, save
 
-'''bash
+<pre>
+```bash
+#!/bin/bash
+set -e
 chmod +x prep-longhorn.sh
-sudo ./prep-longhorn.sh'''
+sudo ./prep-longhorn.sh
+'''
+</pre>
  
 After running, the disk will be mounted at /mnt/longhorn and Longhorn UI should detect it.
 Repeat for all three worker nodes (adjust DISK="/dev/sdb" for each node).
