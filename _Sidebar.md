@@ -3,6 +3,7 @@
 ****- [Home](Home)****
 
 > ****- [Design](design)****
+> ****- [Storage](Storage)****
 
 ****- [Proxmox](Proxmox)****
 
