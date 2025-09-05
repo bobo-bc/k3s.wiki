@@ -2,6 +2,8 @@
 ## Domain 
 smeyer.ca with DNS registered and managed via Cloudflare for cloudflared tunnel, DNS challenge for traefik-letsencrypt
 ## Hardware
+Unifi Gateway Ultra with jacknife wifi node to have full visibility and oversite of my network
+
 Minisforum MS01 hosting proxmox -PVE.smeyer.ca
 > * 1 x 2 Terabyte NVMe for OS, Local and Local-lvm storage. 
 > * 2 x 2 Terabytes NVMe ZFS mirror used for NFS storage (media and PVCs)
