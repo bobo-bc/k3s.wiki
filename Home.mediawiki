@@ -1,0 +1,1 @@
+Welcome to the k3s wiki! An interesting repository to capture notes on K3s build. What a discovery!
