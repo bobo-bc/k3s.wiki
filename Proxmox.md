@@ -19,19 +19,28 @@ Here’s what to do:
  
 On your Proxmox host:
 
-`zpool import`
+```bash 
+zpool import
+```
  
 If you see your old pool(s) listed (e.g., tank), they’re detected but not yet imported.
   
 ### 2. Import the Pool
  
-`zpool import tank`
+```bash
+zpool import tank
+```
 
 If you want it to import automatically at boot (recommended):
 
-`zpool import -f tank`
-`Check:`
-`zpool status`
+``` bash
+zpool import -f tank
+```
+
+Check:
+```bash
+zpool status
+```
 
 It should now show tank as ONLINE.
  
@@ -72,27 +81,36 @@ If you want multiple VMs or your k3s cluster nodes to access /tank/media at the 
 Steps:
 Install NFS server on Proxmox host:
  
-`apt install nfs-kernel-server -y`
+```bash
+apt install nfs-kernel-server -y
+```
+
  
 Edit exports:
  
-`nano /etc/exports`
+```bash
+nano /etc/exports
+```
 Example:
  
-`#`
-`/tank/media/books   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/media/files   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/media/movies   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/media/music   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/media/torrents   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/media/tv   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/media/wiki   10.0.0.0/24(rw,sync,no_subtree_check,insecure)`
-`/tank/k8s-nfs *(rw,sync,no_subtree_check,no_root_squash)`
+```bash
+#
+/tank/media/books   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/media/files   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/media/movies   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/media/music   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/media/torrents   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/media/tv   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/media/wiki   10.0.0.0/24(rw,sync,no_subtree_check,insecure)
+/tank/k8s-nfs *(rw,sync,no_subtree_check,no_root_squash)
+```
 
 Apply:
  
-`exportfs -ra`
-`systemctl restart nfs-kernel-server`
+```bash
+exportfs -ra
+systemctl restart nfs-kernel-server
+```
 In your VMs or k3s nodes, mount it the explicit exports 
  
 
@@ -103,7 +121,9 @@ Cons: adds network overhead; need NFS service running
 ## LXC mounts 
 Stop the LXC
 
-`pct stop <CTID>`
+```bash
+pct stop <CTID>
+```
 
 Replace <CTID> with your Plex container’s ID.
 
@@ -111,11 +131,15 @@ Replace <CTID> with your Plex container’s ID.
 
 Edit the LXC config file on the Proxmox host:
 
-`/etc/pve/lxc/<CTID>.conf`
+```bash
+/etc/pve/lxc/<CTID>.conf
+```
 
 Add a line like this:
 
-`mp0: /tank/media/tv,mp=/mnt/tv`
+```bash
+mp0: /tank/media/tv,mp=/mnt/tv
+```
 
 	•	mp0 → mount point index (use mp1, mp2, etc. if you already have one).
 	•	/tank/media/tv → directory on your Proxmox host (your ZFS dataset).
@@ -125,11 +149,15 @@ Add a line like this:
 
 ### Restart the LXC
 
-`pct start <CTID>`
+```bash
+pct start <CTID>
+```
 
 Then inside the container you should see:
 
-`ls /mnt/tv`
+```bash
+ls /mnt/tv
+```
 
 Your host’s media directory contents should show up.
 
@@ -141,7 +169,9 @@ Your host’s media directory contents should show up.
 
 Example:
 
-`chown -R 1000:1000 /tank/media/tv`
+```bash
+chown -R 1000:1000 /tank/media/tv
+```
 
 (assuming Plex inside LXC runs as UID 1000).
 
