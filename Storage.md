@@ -9,7 +9,7 @@ If you do decide on longhorn I figured out this great script to prepare secondar
 
 Longhorn Disk Prep Script
 
-<pre>
+
 ```bash
 #!/bin/bash
 set -e
@@ -55,7 +55,7 @@ df -h | grep $MOUNTPOINT
 
 echo "[INFO] Disk $DISK is ready for Longhorn!"
 ```
-</pre>
+
 
 
 ### How to use
