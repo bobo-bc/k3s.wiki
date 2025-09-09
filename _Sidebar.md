@@ -22,5 +22,5 @@
 
 > ****- [Traefik](Traefik)****
 # Apps
-> ****- [](K3s)****
+> ****- [ghost install ‐cli](ghost install ‐cli)****
 
