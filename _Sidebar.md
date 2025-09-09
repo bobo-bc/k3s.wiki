@@ -22,5 +22,5 @@
 
 > ****- [Traefik](Traefik)****
 # Apps
-> ****- ["ghost install ‐cli"]("ghost install ‐cli")****
+> ****- [ghost](ghost)****
 
