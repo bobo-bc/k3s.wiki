@@ -1,38 +1,33 @@
-# Talos Cluster
-This adventure is building a talos cluster. 
+# Talos Cluster Build
 
-## The design:
+## The Infrastructure
+* **Networking:** Unifi Gateway (DHCP/DNS).
+* **Hypervisor:** Proxmox @ `10.0.0.5`.
+* **External Storage:** NFS Export @ `10.0.0.5:/mnt/data` (Media Library).
 
-* Unifi gateway wich handles IP management and DNS
-* Proxmox host 10.0.0.5
-* nfs share off proxmox host with export at  /mnt/data. ( this is my media library) 
-* talos-cp: controlplane @ 10.0.0.60  (2vcpu, 4 Gig ram, 32 Gig HD)
-* talos-wk1: worker node @ 10.0.0.61. (4vcpu, 4 Gig ram, 32 Gig HD, 100 Gig longhorn dedicated drive)
-* talos-wk2: worker node @ 10.0.0.62. (4vcpu, 4 Gig ram, 32 Gig HD, 100 Gig longhorn dedicated drive)
+## The Nodes
+| Role | Hostname | IP | Specs | Storage |
+| :--- | :--- | :--- | :--- | :--- |
+| **Control Plane** | `talos-cp` | `10.0.0.60` | 2vCPU, 4GB RAM | 32GB (OS) |
+| **Worker 1** | `talos-wk1` | `10.0.0.61` | 4vCPU, 4GB RAM | 32GB (OS), 100GB (Longhorn) |
+| **Worker 2** | `talos-wk2` | `10.0.0.62` | 4vCPU, 4GB RAM | 32GB (OS), 100GB (Longhorn) |
 
-## Kubernetes components
-* metallb
-* longhorn (config maps)
-* nfs PV (media)
-* argoCD
+## Install Media & Extensions
+Generated via [Talos Image Factory](https://factory.talos.dev) (Bare Metal / ISO). 
 
+**Required Extensions:**
+* `siderolabs/iscsi-tools` (Required for Longhorn volumes)
+* `siderolabs/nfs-utils` (Required for mounting the Media Library)
+* `siderolabs/qemu-guest-agent` (Proxmox integration)
+* `siderolabs/util-linux-tools`
 
-## Install Media
-*  [Talos image factory](https://factory.talos.dev)I used a bare metal install, Auto boot loader, and .iso image.
-* include the following extensions: 
-```customization:
-    systemExtensions:
-        officialExtensions:
-            - siderolabs/iscsi-tools
-            - siderolabs/nfs-utils
-            - siderolabs/qemu-guest-agent
-            - siderolabs/util-linux-tools
-```
-## To Do's
-* download an image from talos image factory
-* upload it to proxmox
-* create control plane vm in proxmox using iso as install media. **Do not boot **
-* create worker vm in proxmox using iso as install media assigning only one hard drive to start **Do not boot **
+## Deployment Checklist
+1. **ISO Prep:** Upload the custom Talos ISO to Proxmox.
+2. **VM Creation:** * Create VMs using the ISO as the boot media.
+    * **Crucial:** Only attach the **OS Drive (32GB)** initially to prevent Talos from installing on the wrong disk.
+    * **Do not boot yet.**
 
-
-
+## In the next section
+3. **Provisioning:** * Generate machine configs (`talosctl gen config`).
+    * Apply CP config, then Worker configs.
+    * Attach 100GB data drives *after* the initial OS installation is complete.
