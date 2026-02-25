@@ -1,61 +1,80 @@
-# **Talos-cp ip reservation**
+# Control Plane Setup & Workstation Config
 
-start the talos-cp vm from within proxmox and monitor the console as it boots into maintenance mode.
-* Note the IP address in the display console
-* Find the newly created server from within your router and assign it a reserved IP address. mine is 10.0.0.60.
-* reboot talos-cp vm from within proxmox. It will boot into maintenance mode with the designed IP. 
+## 1. Talos-CP IP Reservation
+1. Start the **talos-cp** VM in Proxmox.
+2. Monitor the console until it boots into **Maintenance Mode**.
+3. Note the temporary IP assigned by DHCP.
+4. In your **Unifi Gateway**, find that MAC address and create a **Fixed IP reservation** (e.g., `10.0.0.60`).
+5. Reboot the VM. It should now consistently boot with `10.0.0.60`.
 
-## Configure workstation
-I am using a M1 MacBook Air - terminal.
+## 2. Configure Workstation
+Open the terminal on your MacBook (M1 Air).
 
+### Install talosctl (ARM64)
 ```
-mkdir -p ~/talos
-cd ~/talos
-```
-Install talosctl on your workstation
-```
-curl -Lo /tmp/talosctl https://github.com/siderolabs/talos/releases/latest/download/talosctl-darwin-amd64
+# Ensure you use arm64 for Apple Silicon (M1/M2/M3)
+curl -Lo /tmp/talosctl [https://github.com/siderolabs/talos/releases/latest/download/talosctl-darwin-arm64](https://github.com/siderolabs/talos/releases/latest/download/talosctl-darwin-arm64)
 chmod +x /tmp/talosctl
 sudo mv /tmp/talosctl /usr/local/bin/
 ```
-then test it
-```
-talosctl version
-```
 
-On your workstation generate talos configuration files
+# Verify installation
 ```
-export CONTROL_PLANE_IP=<your-control-plane-ip>
+talosctl version --client
+```
+### Generate Cluster Configuration
+
+```
+mkdir -p ~/talos && cd ~/talos
+
+# Set your Control Plane IP variable
+export CONTROL_PLANE_IP=10.0.0.60
+
+# Generate secrets and yaml files
 talosctl gen config talos-k8s-cluster https://${CONTROL_PLANE_IP}:6443 --output-dir .
 ```
-the dot at the end sets the download to current directory so be sure to include it!
+Note: The . at the end is critical—it tells Talos to save the generated files (controlplane.yaml, worker.yaml, and talosconfig) into your current folder.
 
-you will see three files created 
+## 3. Apply Configuration to Control Plane
+This step sends the configuration to the node and tells it to assume the Control Plane role.
 
-* controlplane.yaml: Configuration for additional control plane nodes
-* worker.yaml: Configuration for worker nodes
-* talosconfig: Client configuration for talosctl
+Apply the YAML
+```
+talosctl apply-config --insecure --endpoints ${CONTROL_PLANE_IP} --nodes ${CONTROL_PLANE_IP} --file controlplane.yaml
+```
+Wait: The node will process the config and reboot. You can monitor this in the Proxmox console.
 
-## Apply configuration to Control plane
-
-This tells the control plan its role. 
+Configure Local Client Context
+To avoid typing the IP address and config file path for every command, merge the configuration into your local talosctl settings:
 
 ```
-talosctl apply-config --insecure --endpoints ${CONTROL_PLANE_IP} --nodes ${CONTROL_PLANE_IP} --file controlplane.yaml --talosconfig=./talosconfig
+# Point talosctl to your new cluster
+talosctl config endpoint ${CONTROL_PLANE_IP}
+talosctl config node ${CONTROL_PLANE_IP}
+export TALOSCONFIG=$(pwd)/talosconfig
 ```
-wait a few minutes for the cluster to initialize. you can view the progress from the Proxmox console. expect a reboot. 
 
-When the cluster initializes you can 
+## 4. Bootstrap the Cluster
+This is the "Big Bang" moment for your cluster where etcd (the database) initializes. Run this only once.
+
 ```
-talosctl bootstrap --nodes ${CONTROL_PLANE_IP} --endpoints ${CONTROL_PLANE_IP}  --talosconfig=./talosconfig
+talosctl bootstrap
+```
+Verify Health
+It will take a few minutes for the API to become reachable and the services to start.
+
+```
 talosctl health
 ```
-when done you should see a health status output in the terminal. 
+Once you see the health status as OK, the Control Plane is officially ready.
 
-you can now F3 and define
-* node name
-* IP make sure you 10.0.0.60/24
-* gateway
-then it save. 
+## 5. Post-Install Node Hardening
+On the Proxmox Console for talos-cp, you can press F3 to enter the Dashboard. Here you can manually verify:
 
-The control plan node is ready.
+Node Name: Ensure it reflects talos-cp.
+
+Network: Confirm the IP is locked to 10.0.0.60/24.
+
+Gateway: Confirm it points to your Unifi Gateway IP.
+
+
