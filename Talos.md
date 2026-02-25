@@ -3,6 +3,7 @@ This adventure is building a talos cluster.
 
 ## The design:
 
+* Unifi gateway wich handles IP management and DNS
 * Proxmox host 10.0.0.5
 * nfs share off proxmox host with export at  /mnt/data. ( this is my media library) 
 * talos-cp: controlplane @ 10.0.0.60  (2vcpu, 4 Gig ram, 32 Gig HD)
