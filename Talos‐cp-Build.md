@@ -78,3 +78,4 @@ Network: Confirm the IP is locked to 10.0.0.60/24.
 Gateway: Confirm it points to your Unifi Gateway IP.
 
 
+
