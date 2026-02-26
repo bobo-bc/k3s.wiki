@@ -31,18 +31,19 @@ Create longhorn-values.yaml:
 
 ```YAML
 defaultSettings:
-  # Path to iscsid on Talos (via system extension)
-  iscsiIdbmDirectory: /usr/local/lib/iscsi
-  # Path to the disk mount we created in Step 1
   defaultDataPath: /var/lib/longhorn
+  iscsiIdbmDirectory: /usr/local/lib/iscsi
+
+# This should be at the same level as defaultSettings
+service:
+  ui:
+    type: LoadBalancer
 
 longhornDriver:
-  # Talos doesn't use /etc/iscsi; point to the extension path
   iscsiadmPath: /usr/local/lib/iscsi/iscsiadm
 
-longhornManager:
-  service:
-    type: LoadBalancer # This allows easy access to the Longhorn Dashboard
+
+
 ```
 
 ## 3. Installation
