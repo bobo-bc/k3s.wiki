@@ -102,6 +102,7 @@ Exit Status 32: Usually means the path in the PV does not match what showmount -
 Permission Denied: Ensure the NAS export has no_root_squash enabled and the securityContext in your YAML matches the file owner UIDs.
 
 Stuck Deleting: If a PV hangs during deletion, patch out the finalizers:
+
 ```
 kubectl patch pv nfs-tvshows -p '{"metadata":{"finalizers":null}}'
 
