@@ -95,7 +95,7 @@ Check logs: kubectl describe pod nfs-test -n media.
 The Big Test: Check your NAS! If you see test.txt in your share, the plumbing is 100% solid.
 
 
-```
+
 ## 5. Troubleshooting
 Exit Status 32: Usually means the path in the PV does not match what showmount -e <IP> reports, or the NAS is expecting an NFSv4 root mount (/).
 
@@ -105,5 +105,4 @@ Stuck Deleting: If a PV hangs during deletion, patch out the finalizers:
 
 ```
 kubectl patch pv nfs-tvshows -p '{"metadata":{"finalizers":null}}'
-
 ```
