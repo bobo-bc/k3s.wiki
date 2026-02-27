@@ -17,7 +17,7 @@ Create nfs-pv.yaml:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: nfs-tvshows
+  name: nfs-media-pv
 spec:
   capacity:
     storage: 500Gi
@@ -41,7 +41,7 @@ Create nfs-pvc.yaml:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: nfs-tvshows
+  name: nfs-media-pvc
   namespace: media
 spec:
   accessModes:
@@ -49,32 +49,52 @@ spec:
   resources:
     requests:
       storage: 500Gi
-  volumeName: nfs-tvshows
+  volumeName: nfs-media-pv
   storageClassName: nfs-static
 ```
-## 4. Implementation in Apps (Sonarr/Radarr)
-When attaching this volume to an app, use subPath to navigate from the NFS root to the specific media folder. You must also match the UID/GID found on the NAS (in our case, 501:20).
+## 4. Run a test
 
-Example Deployment Snippet:
-
-```YAML
+create nfs-test-pod.yaml
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nfs-test
+  namespace: media
 spec:
-  template:
-    spec:
-      securityContext:
-        runAsUser: 501
-        runAsGroup: 20
-        fsGroup: 20
-      containers:
-      - name: sonarr
-        volumeMounts:
-        - name: nfs-volume
-          mountPath: /tv
-          subPath: "media/tv" # Navigates to /mnt/data/media/tv on the NAS
-      volumes:
-      - name: nfs-volume
-        persistentVolumeClaim:
-          claimName: nfs-tvshows
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: alpine
+    image: alpine
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+    command: ["sh", "-c", "echo 'NFS is working' > /data/test.txt && sleep 3600"]
+    volumeMounts:
+    - name: nfs-storage
+      mountPath: /data
+  volumes:
+  - name: nfs-storage
+    persistentVolumeClaim:
+      claimName: nfs-media-pvc
+```
+
+How to verify:
+
+Run kubectl apply -f nfs-test-pod.yaml.
+
+Check logs: kubectl describe pod nfs-test -n media.
+
+The Big Test: Check your NAS! If you see test.txt in your share, the plumbing is 100% solid.
+
+
 ```
 ## 5. Troubleshooting
 Exit Status 32: Usually means the path in the PV does not match what showmount -e <IP> reports, or the NAS is expecting an NFSv4 root mount (/).
